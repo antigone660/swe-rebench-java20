@@ -1,0 +1,88 @@
+name: pull-swe-rebench-java20-images
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view swe-rebench-java20-images --repo ${{ github.repository }} >/dev/null 2>&1 || \
+            gh release create swe-rebench-java20-images --repo ${{ github.repository }} --title "SWE-rebench Java20 images" --notes "20 images for SWE-rebench Java20"
+  pull:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - prefix: authorjapps__zerocode-619
+            image: docker.io/swerebenchv2/authorjapps-zerocode:619-02e64af
+          - prefix: kroxylicious__kroxylicious-985
+            image: docker.io/swerebenchv2/kroxylicious-kroxylicious:985-bd38521
+          - prefix: kroxylicious__kroxylicious-1708
+            image: docker.io/swerebenchv2/kroxylicious-kroxylicious:1708-ad0df5c
+          - prefix: mageddo__dns-proxy-server-375
+            image: docker.io/swerebenchv2/mageddo-dns-proxy-server:375-4b6f14a
+          - prefix: softwaremill__jox-85
+            image: docker.io/swerebenchv2/softwaremill-jox:85-7700513
+          - prefix: serverlessworkflow__sdk-java-383
+            image: docker.io/swerebenchv2/serverlessworkflow-sdk-java:383-e5828d5
+          - prefix: wultra__powerauth-crypto-693
+            image: docker.io/swerebenchv2/wultra-powerauth-crypto:693-13ead9e
+          - prefix: victools__jsonschema-generator-428
+            image: docker.io/swerebenchv2/victools-jsonschema-generator:428-8886eeb
+          - prefix: victools__jsonschema-generator-460
+            image: docker.io/swerebenchv2/victools-jsonschema-generator:460-21faa6b
+          - prefix: avaje__avaje-inject-852
+            image: docker.io/swerebenchv2/avaje-avaje-inject:852-75c2bf5
+          - prefix: avaje__avaje-inject-785
+            image: docker.io/swerebenchv2/avaje-avaje-inject:785-c0db86d
+          - prefix: mojohaus__versions-1193
+            image: docker.io/swerebenchv2/mojohaus-versions:1193-e454b4f
+          - prefix: mojohaus__versions-1132
+            image: docker.io/swerebenchv2/mojohaus-versions:1132-8538828
+          - prefix: projectlombok__lombok-3578
+            image: docker.io/swerebenchv2/projectlombok-lombok:3578-0089374
+          - prefix: projectlombok__lombok-3669
+            image: docker.io/swerebenchv2/projectlombok-lombok:3669-30e19e4
+          - prefix: urlaubsverwaltung__urlaubsverwaltung-5325
+            image: docker.io/swerebenchv2/urlaubsverwaltung-urlaubsverwaltung:5325-b96d924
+          - prefix: urlaubsverwaltung__urlaubsverwaltung-5240
+            image: docker.io/swerebenchv2/urlaubsverwaltung-urlaubsverwaltung:5240-ce1071f
+          - prefix: urlaubsverwaltung__urlaubsverwaltung-4748
+            image: docker.io/swerebenchv2/urlaubsverwaltung-urlaubsverwaltung:4748-d6e8211
+          - prefix: focus-shift__jollyday-695
+            image: docker.io/swerebenchv2/focus-shift-jollyday:695-fc66a1f
+          - prefix: jwtk__jjwt-892
+            image: docker.io/swerebenchv2/jwtk-jjwt:892-406f2f3
+    steps:
+      - name: Pull and pack
+        env:
+          IMAGE: ${{ matrix.image }}
+          PREFIX: ${{ matrix.prefix }}
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$IMAGE"
+          mkdir -p out
+          docker save "$IMAGE" | gzip -1 | split -b 1900M - "out/${PREFIX}.tar.gz.part-"
+          cd out && sha256sum "${PREFIX}".tar.gz.part-* > "${PREFIX}.sha256"
+          ls -lh
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREFIX: ${{ matrix.prefix }}
+        run: |
+          set -euo pipefail
+          for f in out/${PREFIX}.tar.gz.part-* out/${PREFIX}.sha256; do
+            for i in 1 2 3; do
+              gh release upload swe-rebench-java20-images "$f" --repo ${{ github.repository }} --clobber && break
+              sleep 10
+            done
+          done
