@@ -1,0 +1,88 @@
+name: pull-swe-rebench-java20-images
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view swe-rebench-java20-images --repo ${{ github.repository }} >/dev/null 2>&1 || \
+            gh release create swe-rebench-java20-images --repo ${{ github.repository }} --title "SWE-rebench Java20 images" --notes "20 images for SWE-rebench Java20"
+  pull:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - prefix: sermant-io__sermant-1683
+            image: docker.io/swerebenchv2/sermant-io-sermant:1683-9f81370
+          - prefix: smithy-lang__smithy-2283
+            image: docker.io/swerebenchv2/smithy-lang-smithy:2283-e71e5c8
+          - prefix: redis__lettuce-3200
+            image: docker.io/swerebenchv2/redis-lettuce:3200-a127d5a
+          - prefix: projectlombok__lombok-3578
+            image: docker.io/swerebenchv2/projectlombok-lombok:3578-0089374
+          - prefix: googlecloudplatform__pgadapter-3187
+            image: docker.io/swerebenchv2/googlecloudplatform-pgadapter:3187-1078024
+          - prefix: webforj__webforj-822
+            image: docker.io/swerebenchv2/webforj-webforj:822-9898610
+          - prefix: kroxylicious__kroxylicious-1708
+            image: docker.io/swerebenchv2/kroxylicious-kroxylicious:1708-ad0df5c
+          - prefix: alibaba__sentinel-3136
+            image: docker.io/swerebenchv2/alibaba-sentinel:3136-a2e1400
+          - prefix: mageddo__dns-proxy-server-441
+            image: docker.io/swerebenchv2/mageddo-dns-proxy-server:441-17b0c00
+          - prefix: runelite__runelite-17364
+            image: docker.io/swerebenchv2/runelite-runelite:17364-b9b86e0
+          - prefix: wikidata__wikidata-toolkit-796
+            image: docker.io/swerebenchv2/wikidata-wikidata-toolkit:796-3d2117d
+          - prefix: jhy__jsoup-2263
+            image: docker.io/swerebenchv2/jhy-jsoup:2263-5594c17
+          - prefix: ontodev__robot-1246
+            image: docker.io/swerebenchv2/ontodev-robot:1246-16cd26e
+          - prefix: mojohaus__versions-1193
+            image: docker.io/swerebenchv2/mojohaus-versions:1193-e454b4f
+          - prefix: avaje__avaje-inject-785
+            image: docker.io/swerebenchv2/avaje-avaje-inject:785-c0db86d
+          - prefix: squashql__squashql-310
+            image: docker.io/swerebenchv2/squashql-squashql:310-60f1450
+          - prefix: eclipse__microprofile-open-api-678
+            image: docker.io/swerebenchv2/eclipse-microprofile-open-api:678-863991a
+          - prefix: victools__jsonschema-generator-428
+            image: docker.io/swerebenchv2/victools-jsonschema-generator:428-8886eeb
+          - prefix: authorjapps__zerocode-619
+            image: docker.io/swerebenchv2/authorjapps-zerocode:619-02e64af
+          - prefix: focus-shift__jollyday-695
+            image: docker.io/swerebenchv2/focus-shift-jollyday:695-fc66a1f
+    steps:
+      - name: Pull and pack
+        env:
+          IMAGE: ${{ matrix.image }}
+          PREFIX: ${{ matrix.prefix }}
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$IMAGE"
+          mkdir -p out
+          docker save "$IMAGE" | gzip -1 | split -b 1900M - "out/${PREFIX}.tar.gz.part-"
+          cd out && sha256sum "${PREFIX}".tar.gz.part-* > "${PREFIX}.sha256"
+          ls -lh
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PREFIX: ${{ matrix.prefix }}
+        run: |
+          set -euo pipefail
+          for f in out/${PREFIX}.tar.gz.part-* out/${PREFIX}.sha256; do
+            for i in 1 2 3; do
+              gh release upload swe-rebench-java20-images "$f" --repo ${{ github.repository }} --clobber && break
+              sleep 10
+            done
+          done
