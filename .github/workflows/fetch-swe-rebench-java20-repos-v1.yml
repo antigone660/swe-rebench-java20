@@ -1,0 +1,78 @@
+name: fetch-swe-rebench-java20-repos
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Download 20 repo archives
+        run: |
+          set -euo pipefail
+          mkdir -p repos
+          curl -fsSL --retry 3 -o "repos/runelite__runelite-17364.tar.gz" 'https://github.com/runelite/runelite/archive/b9b86e084195dc88d0421df1ae5b5ca0f7325215.tar.gz'
+          test -s "repos/runelite__runelite-17364.tar.gz"
+          curl -fsSL --retry 3 -o "repos/sermant-io__sermant-1683.tar.gz" 'https://github.com/sermant-io/Sermant/archive/9f81370d90618bb9d9851722405e9824d693ff7f.tar.gz'
+          test -s "repos/sermant-io__sermant-1683.tar.gz"
+          curl -fsSL --retry 3 -o "repos/smithy-lang__smithy-2283.tar.gz" 'https://github.com/smithy-lang/smithy/archive/e71e5c886d834ee1f59ec39ac1e77b7ee34c6143.tar.gz'
+          test -s "repos/smithy-lang__smithy-2283.tar.gz"
+          curl -fsSL --retry 3 -o "repos/redis__lettuce-3200.tar.gz" 'https://github.com/redis/lettuce/archive/a127d5ab26d636048ee89c981f46e840df66b404.tar.gz'
+          test -s "repos/redis__lettuce-3200.tar.gz"
+          curl -fsSL --retry 3 -o "repos/openrefine__openrefine-6483.tar.gz" 'https://github.com/OpenRefine/OpenRefine/archive/767e257c9f9d81024a6c0a3bde2b73f3cea53587.tar.gz'
+          test -s "repos/openrefine__openrefine-6483.tar.gz"
+          curl -fsSL --retry 3 -o "repos/urlaubsverwaltung__urlaubsverwaltung-5325.tar.gz" 'https://github.com/urlaubsverwaltung/urlaubsverwaltung/archive/b96d9246dcb073c8804a4f5a0d16b5b523c3b8f4.tar.gz'
+          test -s "repos/urlaubsverwaltung__urlaubsverwaltung-5325.tar.gz"
+          curl -fsSL --retry 3 -o "repos/projectlombok__lombok-3578.tar.gz" 'https://github.com/projectlombok/lombok/archive/00893744eb56d0e44fa7f59ea28dd3e0da8ff0e8.tar.gz'
+          test -s "repos/projectlombok__lombok-3578.tar.gz"
+          curl -fsSL --retry 3 -o "repos/googlecloudplatform__pgadapter-3187.tar.gz" 'https://github.com/GoogleCloudPlatform/pgadapter/archive/1078024b2b7610ba417747044a5f5579c8987a83.tar.gz'
+          test -s "repos/googlecloudplatform__pgadapter-3187.tar.gz"
+          curl -fsSL --retry 3 -o "repos/webforj__webforj-822.tar.gz" 'https://github.com/webforj/webforj/archive/9898610e991aa4df96467935542993e9d221b043.tar.gz'
+          test -s "repos/webforj__webforj-822.tar.gz"
+          curl -fsSL --retry 3 -o "repos/kroxylicious__kroxylicious-1708.tar.gz" 'https://github.com/kroxylicious/kroxylicious/archive/ad0df5cdb8fa73193aa0c5ba2aafd207a088ee6a.tar.gz'
+          test -s "repos/kroxylicious__kroxylicious-1708.tar.gz"
+          curl -fsSL --retry 3 -o "repos/jhipster__jhipster-lite-10971.tar.gz" 'https://github.com/jhipster/jhipster-lite/archive/137528515e396a275232dca06a6c2e648046fc68.tar.gz'
+          test -s "repos/jhipster__jhipster-lite-10971.tar.gz"
+          curl -fsSL --retry 3 -o "repos/jhy__jsoup-2263.tar.gz" 'https://github.com/jhy/jsoup/archive/5594c17333c60f27bb4a1f032c3c6956954d9162.tar.gz'
+          test -s "repos/jhy__jsoup-2263.tar.gz"
+          curl -fsSL --retry 3 -o "repos/jwtk__jjwt-892.tar.gz" 'https://github.com/jwtk/jjwt/archive/406f2f39dfb36d9e26dbb3f3013d89c7203ba896.tar.gz'
+          test -s "repos/jwtk__jjwt-892.tar.gz"
+          curl -fsSL --retry 3 -o "repos/ontodev__robot-1246.tar.gz" 'https://github.com/ontodev/robot/archive/16cd26e3129a81a63e18d65e83b2ad4977cb6208.tar.gz'
+          test -s "repos/ontodev__robot-1246.tar.gz"
+          curl -fsSL --retry 3 -o "repos/mojohaus__versions-1193.tar.gz" 'https://github.com/mojohaus/versions/archive/e454b4f17830ab86a0a5b5d756b252337ea45070.tar.gz'
+          test -s "repos/mojohaus__versions-1193.tar.gz"
+          curl -fsSL --retry 3 -o "repos/avaje__avaje-inject-785.tar.gz" 'https://github.com/avaje/avaje-inject/archive/c0db86dec2259743228ec32fd42975f6722f51e0.tar.gz'
+          test -s "repos/avaje__avaje-inject-785.tar.gz"
+          curl -fsSL --retry 3 -o "repos/squashql__squashql-310.tar.gz" 'https://github.com/squashql/squashql/archive/60f14505b6d250dd5741cfd6a4001f96f6219f7b.tar.gz'
+          test -s "repos/squashql__squashql-310.tar.gz"
+          curl -fsSL --retry 3 -o "repos/victools__jsonschema-generator-428.tar.gz" 'https://github.com/victools/jsonschema-generator/archive/8886eebe29402eda904332dabe8d84ca83eec20d.tar.gz'
+          test -s "repos/victools__jsonschema-generator-428.tar.gz"
+          curl -fsSL --retry 3 -o "repos/authorjapps__zerocode-619.tar.gz" 'https://github.com/authorjapps/zerocode/archive/02e64af342f96cf29057760e3c7333e5b4f92001.tar.gz'
+          test -s "repos/authorjapps__zerocode-619.tar.gz"
+          curl -fsSL --retry 3 -o "repos/focus-shift__jollyday-695.tar.gz" 'https://github.com/focus-shift/jollyday/archive/fc66a1f809b8ced18df1b747e0707f4d8d1b0320.tar.gz'
+          test -s "repos/focus-shift__jollyday-695.tar.gz"
+          ls -lh repos
+          sha256sum repos/*.tar.gz > repos/SHA256SUMS
+      - name: Pack
+        run: |
+          set -euo pipefail
+          tar -czf swe-rebench-java20-repos.tar.gz repos
+          sha256sum swe-rebench-java20-repos.tar.gz > swe-rebench-java20-repos.tar.gz.sha256
+          cat swe-rebench-java20-repos.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: swe-rebench-java20-repos
+          path: |
+            swe-rebench-java20-repos.tar.gz
+            swe-rebench-java20-repos.tar.gz.sha256
+          retention-days: 14
+      - name: Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: swe-rebench-java20-repos
+          name: swe-rebench-java20-repos
+          files: |
+            swe-rebench-java20-repos.tar.gz
+            swe-rebench-java20-repos.tar.gz.sha256
+          overwrite_files: true
